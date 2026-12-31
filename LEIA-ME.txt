@@ -1,0 +1,13 @@
+EDITOR TERMICO
+
+Como abrir:
+1. Clique duas vezes em iniciar.bat.
+2. Quando aparecer "Editor térmico disponível", abra http://127.0.0.1:3210 no navegador.
+3. Clique em Impressoras, cadastre um nome, o IP da impressora e a porta TCP (normalmente 9100).
+4. Use Testar para confirmar a conexão; depois selecione a impressora e clique em Imprimir etiqueta.
+
+O editor permite adicionar texto e imagens, arrastar os elementos, escolher papel de 58 ou 80 mm e baixar uma prévia PNG. O cadastro da impressora fica salvo neste navegador.
+
+O serviço usa ESC/POS pela rede TCP. O modelo XP V320 precisa estar conectado à rede Ethernet e com impressão TCP habilitada. A porta pode variar conforme a configuração da impressora. Impressoras USB/Bluetooth não recebem impressão pelo IP sem uma conexão de rede ativa.
+
+O serviço local usa apenas recursos já incluídos no Windows/PowerShell e aceita IPs privados da rede local.

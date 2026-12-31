@@ -1,0 +1,158 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#10091e">
+    <title>Editor Térmico</title>
+    <link rel="stylesheet" href="styles.css">
+  </head>
+  <body>
+    <header class="topbar">
+      <a class="brand" href="/" aria-label="Editor Térmico">
+        <span class="brand-mark" aria-hidden="true">E</span>
+        <span>Editor <strong>Térmico</strong></span>
+      </a>
+      <div class="topbar-actions">
+        <span class="connection-dot" aria-hidden="true"></span>
+        <span id="printerStatus">Nenhuma impressora selecionada</span>
+        <button class="button button-light" id="openPrinters" type="button">Impressoras</button>
+      </div>
+    </header>
+
+    <main class="workspace">
+      <aside class="sidebar">
+        <div class="sidebar-heading">
+          <div>
+            <p class="eyebrow">SEU PROJETO</p>
+            <h1>Nova etiqueta</h1>
+          </div>
+          <button id="clearCanvas" class="icon-button" type="button" title="Limpar etiqueta" aria-label="Limpar etiqueta">↺</button>
+        </div>
+
+        <section class="tool-section">
+          <h2>Adicionar conteúdo</h2>
+          <button class="tool-button" id="addText" type="button">
+            <span class="tool-icon text-icon">T</span>
+            <span><strong>Adicionar texto</strong><small>Insira e edite um texto</small></span>
+            <span class="tool-plus">+</span>
+          </button>
+          <label class="tool-button upload-button" for="imageInput">
+            <span class="tool-icon image-icon">▧</span>
+            <span><strong>Adicionar imagem</strong><small>PNG, JPG, WEBP ou GIF</small></span>
+            <span class="tool-plus">+</span>
+          </label>
+          <input id="imageInput" type="file" accept="image/png,image/jpeg,image/webp,image/gif" hidden>
+        </section>
+
+        <section class="tool-section paper-section">
+          <h2>Formato da etiqueta</h2>
+          <label class="field-label" for="paperWidth">Largura do papel</label>
+          <select id="paperWidth" class="select-control">
+            <option value="58">58 mm</option>
+            <option value="80" selected>80 mm</option>
+          </select>
+          <p class="field-hint">A altura cresce conforme o conteúdo.</p>
+        </section>
+
+        <section id="selectionPanel" class="tool-section selection-section" hidden>
+          <div class="section-title-row">
+            <h2>Editar seleção</h2>
+            <button id="deleteSelected" class="text-button danger" type="button">Remover</button>
+          </div>
+          <div id="textOptions">
+            <label class="field-label" for="selectedText">Texto</label>
+            <textarea id="selectedText" class="text-control" rows="3"></textarea>
+            <label class="field-label" for="fontSize">Tamanho da fonte</label>
+            <div class="range-row">
+              <input id="fontSize" type="range" min="12" max="96" value="32">
+              <span id="fontSizeValue">32 px</span>
+            </div>
+            <label class="check-row"><input type="checkbox" id="boldText"> <span>Negrito</span></label>
+            <label class="field-label" for="alignText">Alinhamento</label>
+            <select id="alignText" class="select-control">
+              <option value="left">Esquerda</option>
+              <option value="center">Centro</option>
+              <option value="right">Direita</option>
+            </select>
+          </div>
+        </section>
+
+        <div class="sidebar-footnote">
+          <span class="shield-icon" aria-hidden="true">✓</span>
+          <span>Sem envio para serviços externos.<br>Impressão na rede local.</span>
+        </div>
+      </aside>
+
+      <section class="canvas-area" aria-label="Área de edição">
+        <div class="canvas-toolbar">
+          <div>
+            <span class="eyebrow">ÁREA DE EDIÇÃO</span>
+            <span class="canvas-size" id="canvasSize">80 mm · 576 px</span>
+          </div>
+          <div class="zoom-control" aria-label="Controles de zoom">
+            <button id="zoomOut" type="button" aria-label="Diminuir zoom">−</button>
+            <span id="zoomValue">100%</span>
+            <button id="zoomIn" type="button" aria-label="Aumentar zoom">+</button>
+          </div>
+        </div>
+
+        <div class="canvas-scroll">
+          <div class="paper-wrap" id="paperWrap">
+            <div class="paper-meta"><span>PRÉVIA DA IMPRESSÃO</span><span id="paperMetaWidth">80 MM</span></div>
+            <canvas id="editorCanvas" width="576" height="720" aria-label="Etiqueta. Arraste os itens para posicioná-los."></canvas>
+            <div class="paper-bottom"><span>◆</span> ARRASTE OS ITENS PARA POSICIONAR</div>
+          </div>
+        </div>
+        <div class="canvas-tip"><span aria-hidden="true">ⓘ</span> Clique em um item para editar. Use o botão direito para removê-lo.</div>
+      </section>
+    </main>
+
+    <footer class="bottom-bar">
+      <span id="documentSummary">Etiqueta em branco · 80 mm</span>
+      <div class="bottom-actions">
+        <button id="downloadImage" class="button button-light" type="button">Baixar imagem</button>
+        <button id="printButton" class="button button-primary" type="button"><span aria-hidden="true">▣</span> Imprimir etiqueta</button>
+      </div>
+    </footer>
+
+    <div class="modal-backdrop" id="printerModal" hidden>
+      <section class="printer-dialog" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+        <div class="dialog-heading">
+          <div>
+            <p class="eyebrow">CONFIGURAÇÃO</p>
+            <h2 id="modalTitle">Minhas impressoras</h2>
+          </div>
+          <button id="closePrinters" class="icon-button" type="button" aria-label="Fechar">×</button>
+        </div>
+        <p class="dialog-intro">Cadastre o nome e o IP da impressora na sua rede. O cadastro fica salvo apenas neste navegador.</p>
+        <div id="printerList" class="printer-list"></div>
+        <form id="printerForm" class="printer-form">
+          <h3 id="formTitle">Cadastrar impressora</h3>
+          <input id="editingPrinterId" type="hidden">
+          <label class="field-label" for="printerName">Nome para identificar</label>
+          <input id="printerName" class="text-input" type="text" placeholder="Ex.: Impressora do balcão" maxlength="60" required>
+          <div class="form-row">
+            <div class="form-grow">
+              <label class="field-label" for="printerIp">Endereço IP</label>
+              <input id="printerIp" class="text-input" type="text" placeholder="Ex.: 192.168.1.50" inputmode="decimal" required>
+            </div>
+            <div class="port-field">
+              <label class="field-label" for="printerPort">Porta</label>
+              <input id="printerPort" class="text-input" type="number" min="1" max="65535" value="9100" required>
+            </div>
+          </div>
+          <p class="field-hint">Porta padrão: 9100. Confirme no menu de rede da impressora se necessário.</p>
+          <div id="printerFormError" class="form-error" role="alert" hidden></div>
+          <div class="form-actions">
+            <button class="button button-light" id="cancelEdit" type="button" hidden>Cancelar</button>
+            <button class="button button-primary" type="submit">Salvar impressora</button>
+          </div>
+        </form>
+        <p class="protocol-note">Impressão de imagem em ESC/POS pela rede local. A impressora precisa estar conectada à rede e aceitar impressão TCP na porta escolhida.</p>
+      </section>
+    </div>
+    <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
+    <script src="app.js"></script>
+  </body>
+</html>
